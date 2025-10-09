@@ -932,6 +932,63 @@ async def serve_uploaded_file(file_path: str, request: Request):
             media_type=mime_type
         )
 
+@app.get("/files/view/{file_path:path}")
+async def view_file(file_path: str):
+    """Afficher le fichier dans le navigateur (inline)"""
+    import mimetypes
+    
+    if file_path.startswith("uploads/"):
+        file_path = file_path[8:]
+    
+    file_location = Path("uploads") / file_path
+    
+    if not file_location.exists():
+        raise HTTPException(status_code=404, detail="Fichier non trouvé")
+    
+    mime_type, _ = mimetypes.guess_type(str(file_location))
+    if mime_type is None:
+        mime_type = 'application/octet-stream'
+    
+    headers = {
+        "Content-Disposition": "inline",
+        "Cache-Control": "public, max-age=3600"
+    }
+    
+    return FileResponse(
+        path=file_location,
+        media_type=mime_type,
+        headers=headers
+    )
+
+@app.get("/files/download/{file_path:path}")
+async def download_file(file_path: str):
+    """Forcer le téléchargement du fichier (attachment)"""
+    import mimetypes
+    
+    if file_path.startswith("uploads/"):
+        file_path = file_path[8:]
+    
+    file_location = Path("uploads") / file_path
+    
+    if not file_location.exists():
+        raise HTTPException(status_code=404, detail="Fichier non trouvé")
+    
+    mime_type, _ = mimetypes.guess_type(str(file_location))
+    if mime_type is None:
+        mime_type = 'application/octet-stream'
+    
+    headers = {
+        "Content-Disposition": f'attachment; filename="{file_location.name}"',
+        "Cache-Control": "no-cache"
+    }
+    
+    return FileResponse(
+        path=file_location,
+        media_type=mime_type,
+        headers=headers,
+        filename=file_location.name
+    )
+
 @app.get("/dashboard/etudiant", response_class=HTMLResponse)
 async def dashboard_etudiant(request: Request, db: Session = Depends(get_db)):
     """Student dashboard"""
