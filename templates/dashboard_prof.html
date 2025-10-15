@@ -365,9 +365,24 @@
         </div>
         
         <div class="main-content">
-            <!-- Formulaire d'ajout de contenu -->
-            <div class="card">
-                <h3>📝 Créer un chapitre complet</h3>
+            <!-- Bouton pour ouvrir le formulaire -->
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <button onclick="toggleFormulaireChapitre()" 
+                        style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 1rem 3rem; border-radius: 50px; font-size: 1.3rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); transition: all 0.3s ease;">
+                    ➕ Créer un chapitre complet
+                </button>
+            </div>
+            
+            <!-- Formulaire d'ajout de contenu (caché par défaut) -->
+            <div class="card" id="formulaire-chapitre" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">📝 Créer un chapitre complet</h3>
+                    <button onclick="toggleFormulaireChapitre()" 
+                            style="background: #f44336; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        ✕ Fermer
+                    </button>
+                </div>
+                
                 <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #ffc107;">
                     <strong>📋 Chapitre complet requis :</strong><br>
                     Vous devez fournir les <strong>3 éléments obligatoires</strong> pour chaque chapitre :
@@ -799,6 +814,18 @@
                 form.innerHTML = `<input type="hidden" name="chapitre_id" value="${chapitreId}">`;
                 document.body.appendChild(form);
                 form.submit();
+            }
+        }
+        
+        // Fonction pour afficher/cacher le formulaire de création de chapitre
+        function toggleFormulaireChapitre() {
+            const formulaire = document.getElementById('formulaire-chapitre');
+            if (formulaire.style.display === 'none') {
+                formulaire.style.display = 'block';
+                // Scroll vers le formulaire
+                formulaire.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                formulaire.style.display = 'none';
             }
         }
         
