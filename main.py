@@ -104,10 +104,16 @@ def add_days(dt: datetime, days: int) -> datetime:
     return dt + timedelta(days=days)
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    # Bcrypt a une limite de 72 octets pour les mots de passe
+    password_bytes = password.encode('utf-8')[:72]
+    password_truncated = password_bytes.decode('utf-8', errors='ignore')
+    return pwd_context.hash(password_truncated)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    # Bcrypt a une limite de 72 octets pour les mots de passe
+    password_bytes = plain_password.encode('utf-8')[:72]
+    password_truncated = password_bytes.decode('utf-8', errors='ignore')
+    return pwd_context.verify(password_truncated, hashed_password)
 
 # Database helper functions (PostgreSQL)
 def create_default_admin_if_needed(db: Session) -> None:
