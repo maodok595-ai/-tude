@@ -456,9 +456,16 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="cours_fichier">Fichier cours (PDF, Word, PowerPoint...)</label>
-                            <input type="file" id="cours_fichier" name="cours_fichier" 
-                                   accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.odt,.odp">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <label for="cours_fichier" style="margin: 0;">Fichier cours (PDF, Word, PowerPoint...)</label>
+                                <button type="button" onclick="addFileInput('cours')" 
+                                        style="background: #4caf50; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;" 
+                                        title="Ajouter un autre fichier">+</button>
+                            </div>
+                            <div id="cours-files-container">
+                                <input type="file" id="cours_fichier" name="cours_fichier" 
+                                       accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.odt,.odp" style="margin-bottom: 0.5rem;">
+                            </div>
                         </div>
                     </div>
                     
@@ -472,9 +479,16 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="exercice_fichier">Fichier exercices (PDF, Word, Excel...)</label>
-                            <input type="file" id="exercice_fichier" name="exercice_fichier" 
-                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <label for="exercice_fichier" style="margin: 0;">Fichier exercices (PDF, Word, Excel...)</label>
+                                <button type="button" onclick="addFileInput('exercice')" 
+                                        style="background: #ff9800; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;" 
+                                        title="Ajouter un autre fichier">+</button>
+                            </div>
+                            <div id="exercice-files-container">
+                                <input type="file" id="exercice_fichier" name="exercice_fichier" 
+                                       accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" style="margin-bottom: 0.5rem;">
+                            </div>
                         </div>
                     </div>
                     
@@ -488,9 +502,16 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="solution_fichier">Fichier solutions (PDF, Word, Excel...)</label>
-                            <input type="file" id="solution_fichier" name="solution_fichier" 
-                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <label for="solution_fichier" style="margin: 0;">Fichier solutions (PDF, Word, Excel...)</label>
+                                <button type="button" onclick="addFileInput('solution')" 
+                                        style="background: #2196f3; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;" 
+                                        title="Ajouter un autre fichier">+</button>
+                            </div>
+                            <div id="solution-files-container">
+                                <input type="file" id="solution_fichier" name="solution_fichier" 
+                                       accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" style="margin-bottom: 0.5rem;">
+                            </div>
                         </div>
                     </div>
                     
@@ -560,21 +581,25 @@
                                 <div style="background: #f1f8e9; padding: 1rem; border-radius: 8px; border: 1px solid #c8e6c9;">
                                     <h5 style="color: #2e7d32; margin-bottom: 0.5rem;">📚 Cours</h5>
                                     {% if chapitre.cours_fichier_nom %}
+                                        {% set fichier_noms = chapitre.cours_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.cours_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
                                         <div class="file-info" style="margin-bottom: 0.5rem;">
                                             <div style="color: #2e7d32; font-weight: 600; margin-bottom: 0.5rem;">
-                                                📎 {{ chapitre.cours_fichier_nom }}
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.cours_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #4caf50; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.cours_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #2e7d32; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div>
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.cours_texte %}
                                         <div style="font-size: 0.9rem; color: #666;">{{ chapitre.cours_texte[:50] }}{% if chapitre.cours_texte|length > 50 %}...{% endif %}</div>
@@ -585,21 +610,25 @@
                                 <div style="background: #fffde7; padding: 1rem; border-radius: 8px; border: 1px solid #fff176;">
                                     <h5 style="color: #f57c00; margin-bottom: 0.5rem;">✏️ Exercices</h5>
                                     {% if chapitre.exercice_fichier_nom %}
+                                        {% set fichier_noms = chapitre.exercice_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.exercice_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
                                         <div class="file-info" style="margin-bottom: 0.5rem;">
                                             <div style="color: #f57c00; font-weight: 600; margin-bottom: 0.5rem;">
-                                                📎 {{ chapitre.exercice_fichier_nom }}
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.exercice_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #ff9800; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.exercice_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #e65100; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div>
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.exercice_texte %}
                                         <div style="font-size: 0.9rem; color: #666;">{{ chapitre.exercice_texte[:50] }}{% if chapitre.exercice_texte|length > 50 %}...{% endif %}</div>
@@ -610,21 +639,25 @@
                                 <div style="background: #e8f4fd; padding: 1rem; border-radius: 8px; border: 1px solid #90caf9;">
                                     <h5 style="color: #1976d2; margin-bottom: 0.5rem;">✅ Solutions</h5>
                                     {% if chapitre.solution_fichier_nom %}
+                                        {% set fichier_noms = chapitre.solution_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.solution_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
                                         <div class="file-info" style="margin-bottom: 0.5rem;">
                                             <div style="color: #1976d2; font-weight: 600; margin-bottom: 0.5rem;">
-                                                📎 {{ chapitre.solution_fichier_nom }}
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.solution_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #2196f3; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.solution_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #1565c0; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div>
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.solution_texte %}
                                         <div style="font-size: 0.9rem; color: #666;">{{ chapitre.solution_texte[:50] }}{% if chapitre.solution_texte|length > 50 %}...{% endif %}</div>
@@ -767,6 +800,54 @@
                 document.body.appendChild(form);
                 form.submit();
             }
+        }
+        
+        // Compteurs pour les champs de fichiers supplémentaires
+        let fileCounters = {
+            cours: 1,
+            exercice: 1,
+            solution: 1
+        };
+        
+        // Fonction pour ajouter un champ de fichier supplémentaire
+        function addFileInput(type) {
+            const container = document.getElementById(`${type}-files-container`);
+            const counter = fileCounters[type]++;
+            
+            // Créer un wrapper pour le nouveau champ avec bouton de suppression
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = 'display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;';
+            wrapper.id = `${type}-file-${counter}`;
+            
+            // Créer le champ de fichier
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.name = `${type}_fichier_${counter}`;
+            fileInput.style.cssText = 'flex: 1;';
+            
+            // Définir les types de fichiers acceptés selon la section
+            if (type === 'cours') {
+                fileInput.accept = '.pdf,.doc,.docx,.ppt,.pptx,.txt,.odt,.odp';
+            } else if (type === 'exercice') {
+                fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods';
+            } else if (type === 'solution') {
+                fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods';
+            }
+            
+            // Créer le bouton de suppression
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.innerHTML = '×';
+            removeBtn.title = 'Supprimer ce champ';
+            removeBtn.style.cssText = 'background: #f44336; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1;';
+            removeBtn.onclick = () => wrapper.remove();
+            
+            // Assembler le wrapper
+            wrapper.appendChild(fileInput);
+            wrapper.appendChild(removeBtn);
+            
+            // Ajouter au conteneur
+            container.appendChild(wrapper);
         }
     </script>
     

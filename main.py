@@ -776,13 +776,10 @@ async def create_chapitre_complet(
     titre: str = Form(...),
     # Cours
     cours_texte: str = Form(""),
-    cours_fichier: Optional[UploadFile] = File(None),
     # Exercices
     exercice_texte: str = Form(""),
-    exercice_fichier: Optional[UploadFile] = File(None),
     # Solutions
     solution_texte: str = Form(""),
-    solution_fichier: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db)
 ):
     """Create a complete chapter with cours, exercice and solution"""
@@ -796,15 +793,31 @@ async def create_chapitre_complet(
     if niveau not in ["L1", "L2", "L3", "M1", "M2"]:
         return RedirectResponse(url="/dashboard/prof?error=Niveau d'étude non valide", status_code=303)
     
+    # Récupérer tous les fichiers uploadés via le formulaire
+    form_data = await request.form()
+    
+    # Collecter les fichiers pour chaque section
+    cours_files = []
+    exercice_files = []
+    solution_files = []
+    
+    for key, value in form_data.items():
+        if key.startswith('cours_fichier') and hasattr(value, 'filename') and value.filename:
+            cours_files.append(value)
+        elif key.startswith('exercice_fichier') and hasattr(value, 'filename') and value.filename:
+            exercice_files.append(value)
+        elif key.startswith('solution_fichier') and hasattr(value, 'filename') and value.filename:
+            solution_files.append(value)
+    
     # Validate that each section has at least text or file
     errors = []
-    if not cours_texte.strip() and (not cours_fichier or not cours_fichier.filename):
+    if not cours_texte.strip() and len(cours_files) == 0:
         errors.append("Cours: vous devez fournir soit du texte soit un fichier")
     
-    if not exercice_texte.strip() and (not exercice_fichier or not exercice_fichier.filename):
+    if not exercice_texte.strip() and len(exercice_files) == 0:
         errors.append("Exercices: vous devez fournir soit du texte soit un fichier")
         
-    if not solution_texte.strip() and (not solution_fichier or not solution_fichier.filename):
+    if not solution_texte.strip() and len(solution_files) == 0:
         errors.append("Solutions: vous devez fournir soit du texte soit un fichier")
     
     if errors:
@@ -823,31 +836,46 @@ async def create_chapitre_complet(
     if existing:
         return RedirectResponse(url="/dashboard/prof?error=Ce chapitre existe déjà pour ce niveau/semestre/matière", status_code=303)
 
-    # Helper function to save file
-    async def save_file(file: UploadFile, type_folder: str) -> tuple[str, str]:
-        if not file or not file.filename:
+    # Helper function to save multiple files
+    async def save_files(files: list, type_folder: str) -> tuple[str, str]:
+        """Save multiple files and return names and paths separated by |||"""
+        if not files or len(files) == 0:
             return None, None
         
         upload_dir = Path("uploads") / type_folder
         upload_dir.mkdir(parents=True, exist_ok=True)
         
-        file_extension = Path(file.filename).suffix
-        unique_filename = f"{uuid.uuid4()}{file_extension}"
-        file_path = upload_dir / unique_filename
+        file_names = []
+        file_paths = []
         
-        try:
-            content = await file.read()
-            with open(file_path, "wb") as f:
-                f.write(content)
-            return file.filename, str(file_path)
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Erreur upload {type_folder}: {str(e)}")
+        for file in files:
+            if not file or not file.filename:
+                continue
+                
+            file_extension = Path(file.filename).suffix
+            unique_filename = f"{uuid.uuid4()}{file_extension}"
+            file_path = upload_dir / unique_filename
+            
+            try:
+                content = await file.read()
+                with open(file_path, "wb") as f:
+                    f.write(content)
+                file_names.append(file.filename)
+                file_paths.append(str(file_path))
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=f"Erreur upload {type_folder}: {str(e)}")
+        
+        if len(file_names) == 0:
+            return None, None
+            
+        # Join with ||| separator
+        return "|||".join(file_names), "|||".join(file_paths)
     
     try:
         # Save files
-        cours_nom, cours_path = await save_file(cours_fichier, "cours")
-        exercice_nom, exercice_path = await save_file(exercice_fichier, "exercices")
-        solution_nom, solution_path = await save_file(solution_fichier, "solutions")
+        cours_nom, cours_path = await save_files(cours_files, "cours")
+        exercice_nom, exercice_path = await save_files(exercice_files, "exercices")
+        solution_nom, solution_path = await save_files(solution_files, "solutions")
         
         # Create complete chapter in PostgreSQL
         nouveau_chapitre = ChapitreCompletDB(

@@ -773,21 +773,25 @@
                                 <div style="background: #f1f8e9; padding: 1.5rem; border-radius: 12px; border: 2px solid #c8e6c9;">
                                     <h4 style="color: #2e7d32; margin-bottom: 1rem; font-size: 1.1rem;">📚 Cours</h4>
                                     {% if chapitre.cours_fichier_nom %}
-                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #a5d6a7;">
+                                        {% set fichier_noms = chapitre.cours_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.cours_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
+                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #a5d6a7;">
                                             <div style="color: #2e7d32; font-weight: 600; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
-                                                📎 {{ chapitre.cours_fichier_nom }}
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.cours_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #4caf50; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.cours_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #2e7d32; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div>
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.cours_texte %}
                                         <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid #a5d6a7;">
@@ -802,21 +806,25 @@
                                 <div style="background: #fffde7; padding: 1.5rem; border-radius: 12px; border: 2px solid #fff176;">
                                     <h4 style="color: #f57c00; margin-bottom: 1rem; font-size: 1.1rem;">✏️ Exercices</h4>
                                     {% if chapitre.exercice_fichier_nom %}
-                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #ffcc02;">
+                                        {% set fichier_noms = chapitre.exercice_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.exercice_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
+                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #ffcc02;">
                                             <div style="color: #f57c00; font-weight: 600; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
-                                                📎 {{ chapitre.exercice_fichier_nom }}
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.exercice_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #ff9800; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.exercice_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #e65100; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div> 
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.exercice_texte %}
                                         <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid #ffcc02;">
@@ -831,21 +839,25 @@
                                 <div style="background: #e8f4fd; padding: 1.5rem; border-radius: 12px; border: 2px solid #90caf9;">
                                     <h4 style="color: #1976d2; margin-bottom: 1rem; font-size: 1.1rem;">✅ Solutions</h4>
                                     {% if chapitre.solution_fichier_nom %}
-                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #64b5f6;">
-                                            <div style="color: #1976d2; font-weight: 600; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
-                                                📎 {{ chapitre.solution_fichier_nom }}
+                                        {% set fichier_noms = chapitre.solution_fichier_nom.split('|||') %}
+                                        {% set fichier_paths = chapitre.solution_fichier_path.split('|||') %}
+                                        {% for i in range(fichier_noms|length) %}
+                                        <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #64b5f6;">
+                                            <div style="color: #1976d2; font-weight: 600; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.3rem;">
+                                                📎 {{ fichier_noms[i] }}
                                             </div>
                                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                                <a href="/files/view/{{ chapitre.solution_fichier_path }}" target="_blank" 
+                                                <a href="/files/view/{{ fichier_paths[i] }}" target="_blank" 
                                                    style="background: #2196f3; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     👁️ Lire
                                                 </a>
-                                                <a href="/files/download/{{ chapitre.solution_fichier_path }}" 
+                                                <a href="/files/download/{{ fichier_paths[i] }}" 
                                                    style="background: #1565c0; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem;">
                                                     ⬇️ Télécharger
                                                 </a>
                                             </div>
                                         </div>
+                                        {% endfor %}
                                     {% endif %}
                                     {% if chapitre.solution_texte %}
                                         <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid #64b5f6;">
