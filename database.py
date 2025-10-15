@@ -4,7 +4,7 @@ from models import Base
 import os
 
 # Configuration de la base de données
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/dbname")
+DATABASE_URL = os.getenv("EXTERNAL_DATABASE_URL") or os.getenv("DATABASE_URL", "postgresql://user:password@localhost/dbname")
 
 # Création de l'engine et de la session avec configuration SSL
 engine = create_engine(
