@@ -8,3 +8,13 @@ python-multipart>=0.0.20
 sqlalchemy>=2.0.43
 alembic>=1.16.5
 psycopg2-binary>=2.9.10
+alembic
+fastapi
+itsdangerous
+jinja2
+passlib
+psycopg2-binary
+pydantic
+python-multipart
+sqlalchemy
+uvicorn
