@@ -10,6 +10,25 @@ from passlib.context import CryptContext
 # Configuration du hachage des mots de passe
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+def hash_password_safe(password: str) -> str:
+    """Hash password with bcrypt 72-byte limit handling"""
+    password_bytes = password.encode('utf-8')
+    if len(password_bytes) <= 72:
+        return pwd_context.hash(password)
+    
+    # Truncate safely at byte boundary
+    truncated = password_bytes[:72]
+    # Ensure we don't cut in the middle of a multi-byte character
+    while len(truncated) > 0:
+        try:
+            safe_password = truncated.decode('utf-8')
+            return pwd_context.hash(safe_password)
+        except UnicodeDecodeError:
+            truncated = truncated[:-1]
+    
+    # Fallback: use first 72 bytes as-is
+    return pwd_context.hash(password[:72])
+
 def create_default_data(db: Session, data: dict):
     """Créer les données de base nécessaires - éviter les doublons"""
     # Créer l'université par défaut seulement si aucune université n'existe
@@ -44,11 +63,11 @@ def create_default_data(db: Session, data: dict):
         )
         db.merge(default_filiere)
     
-    # Créer l'administrateur principal s'il n'existe pas
+    # Créer ou mettre à jour l'administrateur principal
     existing_admin = db.query(Administrateur).filter_by(username="kamaodo65").first()
+    admin_hash = hash_password_safe("admin123")
     if not existing_admin:
         print("👑 Création de l'administrateur principal...")
-        admin_hash = pwd_context.hash("admin123")
         admin = Administrateur(
             username="kamaodo65",
             password_hash=admin_hash,
@@ -57,13 +76,16 @@ def create_default_data(db: Session, data: dict):
             is_main_admin=True
         )
         db.add(admin)
+    else:
+        print("🔄 Mise à jour du mot de passe de l'administrateur principal...")
+        existing_admin.password_hash = admin_hash
         
-    # Créer le professeur par défaut s'il n'existe pas et qu'il n'y a pas de données JSON
+    # Créer ou mettre à jour le professeur par défaut s'il n'y a pas de données JSON
     if not data.get("users", {}).get("prof"):
         existing_prof = db.query(Professeur).filter_by(username="Abdousalam00").first()
+        prof_hash = hash_password_safe("prof123")
         if not existing_prof:
             print("👨‍🏫 Création du professeur par défaut...")
-            prof_hash = pwd_context.hash("prof123")
             prof = Professeur(
                 username="Abdousalam00",
                 password_hash=prof_hash,
@@ -72,6 +94,9 @@ def create_default_data(db: Session, data: dict):
                 specialite="Informatique"
             )
             db.add(prof)
+        else:
+            print("🔄 Mise à jour du mot de passe du professeur par défaut...")
+            existing_prof.password_hash = prof_hash
     
     db.commit()
 
@@ -317,8 +342,11 @@ def migrate_data():
         print(f"   - Chapitres complets: {db.query(ChapitreComplet).count()}")
         
     except Exception as e:
+        import traceback
         db.rollback()
         print(f"❌ Erreur lors de la migration: {e}")
+        print("📋 Traceback complet:")
+        traceback.print_exc()
         raise
     finally:
         db.close()

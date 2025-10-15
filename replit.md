@@ -6,6 +6,14 @@
 
 The application features a complete authentication system and content management capabilities. It's designed as a simple but comprehensive educational platform that bridges the gap between professors creating content and students accessing structured learning materials.
 
+## Recent Changes (October 2025)
+
+- **Database Migration**: Successfully migrated from JSON file storage to PostgreSQL database
+- **External Database**: Connected to user's external PostgreSQL database via EXTERNAL_DATABASE_URL
+- **Bcrypt Compatibility Fix**: Downgraded bcrypt from 5.0.0 to 4.1.3 to resolve passlib compatibility issues
+- **Password Hashing**: Implemented 72-byte truncation for bcrypt password length limitations
+- **Migration System**: Created automatic data migration from data.json to PostgreSQL with proper hash updates
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -29,11 +37,13 @@ Built on FastAPI with a monolithic architecture pattern, the system handles:
 - **Session Management**: Cookie-based sessions with automatic role detection and route protection
 
 ### Data Storage Solution
-The application uses a file-based JSON storage system with file locking for data persistence:
-- **Data Structure**: Single JSON file (data.json) with separate collections for users, content, and academic structure
-- **Concurrency Control**: File locking (fcntl) ensures data integrity during concurrent operations
-- **Data Models**: Pydantic models provide validation and type safety for all data operations
-- **Backup Strategy**: Simple file-based approach suitable for development and small-scale deployment
+The application uses PostgreSQL for data persistence:
+- **Database**: External PostgreSQL database (via EXTERNAL_DATABASE_URL environment variable)
+- **ORM**: SQLAlchemy for database operations with proper session management
+- **Data Models**: SQLAlchemy ORM models with Pydantic validation
+- **Migration**: Automatic data migration system (migration.py) handles JSON to PostgreSQL conversion
+- **Concurrency**: PostgreSQL's native transaction support ensures data integrity
+- **Backup**: PostgreSQL built-in backup and recovery capabilities
 
 ### Authentication & Authorization
 - **Dual Registration System**: Separate registration flows for professors and students with different required fields
@@ -50,8 +60,14 @@ The application uses a file-based JSON storage system with file locking for data
 - **Pydantic**: Data validation and settings management using Python type annotations
 
 ### Security Dependencies
-- **passlib[bcrypt]**: Password hashing library with bcrypt algorithm support
+- **passlib**: Password hashing library (version 1.7.4)
+- **bcrypt**: Bcrypt algorithm for password hashing (version 4.1.3 for passlib compatibility)
 - **itsdangerous**: Cryptographic signing for secure session cookies and tokens
+
+### Database Dependencies
+- **SQLAlchemy**: ORM for PostgreSQL database operations (version 2.0.43)
+- **psycopg2-binary**: PostgreSQL adapter for Python (version 2.9.10)
+- **alembic**: Database migration tool (version 1.16.5)
 
 ### Utility Dependencies
 - **python-multipart**: Form data parsing for file uploads and form submissions
@@ -61,6 +77,6 @@ The application relies on environment variables for configuration:
 - **SECRET_KEY**: Critical for session security and token signing
 
 ### File System Dependencies
-- **Local File Storage**: JSON-based persistence with file locking
-- **Template Assets**: Static template files
+- **Upload Storage**: Local file system for course materials (uploads/ directory)
+- **Template Assets**: Static template files for Jinja2 rendering
 - **Upload Handling**: Support for content file uploads through multipart forms

@@ -1251,7 +1251,7 @@ async def admin_create_admin(
         # Créer le nouvel administrateur
         new_admin = AdministrateurDB(
             username=username,
-            password_hash=pwd_context.hash(password),
+            password_hash=hash_password(password),
             nom=nom,
             prenom=prenom,
             is_main_admin=False
@@ -1311,7 +1311,7 @@ async def admin_create_prof(
         # Create new professor with hierarchical structure
         new_prof = ProfesseurDB(
             username=username,
-            password_hash=pwd_context.hash(password),
+            password_hash=hash_password(password),
             nom=nom,
             prenom=prenom,
             specialite=specialite,
